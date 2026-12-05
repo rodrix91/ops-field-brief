@@ -13,6 +13,15 @@ python scripts/check_dev_lock.py
 
 When changing direct tooling, update `requirements-dev.txt`, run the read-only [hashed lock preview](.github/workflows/lock-preview.yml), download its generated `requirements-dev.lock` artifact, inspect and commit the lockfile on the PR branch. Re-run the complete CI matrix before merging; the preview alone is not sufficient. The lock is generated using `uv==0.12.22` and `uv pip compile requirements-dev.txt --generate-hashes --universal --python-version 3.10 -o requirements-dev.lock`.
 
+### Recovering a stale Dependabot lock preview
+
+If a Dependabot PR changes a direct pin without updating the hashed lock, the quality and packaging checks must fail. Do not bypass them, remove hashes, or merge the direct pin alone.
+
+- Use the successful lock-preview run for the exact PR head. Download its artifact when available (retained for seven days); if expired, regenerate using the pinned resolver and documented command above.
+- Inspect the complete diff, including transitive pins, platform markers, and hashes. Never fabricate or copy hashes from another version. Keep unrelated dependency changes separate.
+- If a replacement PR is needed, preserve the original proposed pin, link the original PR, and commit the matching generated lock. Require the full CI matrix plus lock preview to pass before merging.
+- Close the superseded PR only after the replacement is merged, and verify the default-branch CI. See [the resolved Ruff update](https://github.com/rodrix91/ops-field-brief/pull/186) for an example.
+
 Run the compatibility suite with:
 
 ```bash
